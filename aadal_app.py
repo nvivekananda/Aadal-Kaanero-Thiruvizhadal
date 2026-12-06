@@ -12,8 +12,13 @@ import pandas as pd
 import streamlit as st
 from PIL import Image, ImageDraw, ImageFont
 from typing import List, Dict, Tuple
-from openpyxl.styles import Font, PatternFill, Alignment
-from openpyxl.utils import get_column_letter
+from typing import List, Dict, Tuple  # <--- KEEP THIS LINE!
+try:
+    from openpyxl.styles import Font, PatternFill, Alignment
+    from openpyxl.utils import get_column_letter
+    HAS_OPENPYXL = True
+except ImportError:
+    HAS_OPENPYXL = False
 
 # ==============================================================================
 # CONFIGURATION & IMAGE PATH (PLACE 'pittukku_mann.jpg' IN SAME FOLDER OR EDIT PATH)
