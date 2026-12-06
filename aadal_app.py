@@ -316,7 +316,6 @@ else:
     with t4: st.dataframe(df_d, use_container_width=True, hide_index=True, height=760)
 
 sheets_map = {"Full Verse - All Languages": df_verse, "Table A - Machine Translation": df_a, "Table B - Native Morphology": df_b, "Table C - Roman Morphology": df_c, "Table D - Target Translit": df_d}
-excel_bytes = build_excel_bytes(sheets_map)
 
 # Self-contained HTML report with embedded Base64 image for reliable printing & PDF saving
 print_html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{PIPELINE_TITLE}</title>
