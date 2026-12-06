@@ -347,18 +347,44 @@ print_html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{PIPELI
 </body></html>"""
 
 c1, c2, c3 = st.columns(3)
-with c1:
-    st.download_button("📥 Download Excel (.xlsx)", data=excel_bytes, file_name="aadal_kanero_morphology_matrix.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True)
+if HAS_OPENPYXL:
+    excel_bytes = build_excel_bytes(sheets_map)
+    with c1:
+        st.download_button(
+            "📥 Download Excel (.xlsx)",
+            data=excel_bytes,
+            file_name="aadal_kanero_morphology_matrix.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            use_container_width=True
+        )
+else:
+    csv_bytes = df_a.to_csv(index=False).encode("utf-8-sig")
+    with c1:
+        st.download_button(
+            "📥 Download CSV (.csv)",
+            data=csv_bytes,
+            file_name="aadal_kanero_morphology.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+
 with c2:
-    st.download_button("🖨️ Download Print-Ready HTML (For PDF)", data=print_html.encode("utf-8"), file_name="aadal_kanero_print_report.html", mime="text/html", use_container_width=True)
+    st.download_button(
+        "🖨️ Download Print-Ready HTML (For PDF)",
+        data=print_html.encode("utf-8"),
+        file_name="aadal_kanero_print_report.html",
+        mime="text/html",
+        use_container_width=True
+    )
 
 if save_local:
     os.makedirs(local_dir, exist_ok=True)
-    local_xlsx = os.path.join(local_dir, "aadal_kanero_morphology_matrix.xlsx")
     local_html = os.path.join(local_dir, "aadal_kanero_print_report.html")
-    with open(local_xlsx, "wb") as f:
-        f.write(excel_bytes)
     with open(local_html, "w", encoding="utf-8") as hf:
         hf.write(print_html)
+    if HAS_OPENPYXL:
+        local_xlsx = os.path.join(local_dir, "aadal_kanero_morphology_matrix.xlsx")
+        with open(local_xlsx, "wb") as f:
+            f.write(excel_bytes)
     with c3:
-        st.success(f"Saved Excel & HTML to:\n`{local_dir}`")
+        st.success(f"Saved reports to:\n`{local_dir}`")
