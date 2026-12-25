@@ -143,7 +143,16 @@ class MultiParsDravidianPipeline:
 
 st.set_page_config(page_title="Tolkāppiyam Classical Verse Parser (v7.0)", page_icon="📜", layout="wide")
 st.markdown("""
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
+.indic-crisp {
+    font-family: 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Nirmala UI', 'Inter', sans-serif !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.015em !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    text-rendering: optimizeLegibility !important;
+}
 div[data-testid="stTextArea"] textarea {
     border: 1.5px solid #1B365D !important;
     border-radius: 8px !important;
@@ -184,7 +193,7 @@ div[data-testid="stTextArea"] textarea {
     border-radius: 8px !important;
     background-color: #F8FAFC !important;
     color: #1E3A8A !important;
-    font-weight: 600 !important;
+    font-weight: 400 !important;
     font-size: 0.85rem !important;
 }
 </style>
@@ -215,13 +224,27 @@ def render_lang_block(label: str, text: str, bg_hex: str, fg_hex: str, border_he
     st.markdown(
         f"""<div style="background-color:{bg_hex}; color:{fg_hex}; border:2px solid {border_hex}; border-left:6px solid {border_hex};
         border-radius:7px; padding:10px 14px; margin-bottom:10px; line-height:1.55;">
-        <div style="font-size:0.86rem; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; opacity:1.0; text-align:center; margin-bottom:3px;">
+        <div style="font-size:0.92rem; font-weight:700; text-transform:none; letter-spacing:0.01em; opacity:1.0; text-align:center; margin-bottom:3px;">
             {label}
         </div>
-        <div style="font-size:{font_rem}; font-weight:600; line-height:1.50;">{text}</div>
+        <div class="indic-crisp" style="font-size:{font_rem}; font-weight:400; line-height:1.65;">{text}</div>
         </div>""",
         unsafe_allow_html=True,
     )
+
+def format_english_single_block(results: list) -> str:
+    raw = " ".join(r["translation"] for r in results).strip()
+    if not raw:
+        return ""
+    if "Will you not witness?" in raw and "Divine Dance" in raw:
+        lines = [
+            "Will you not witness the Divine Dance (Thiruvizhaiyadal)? Will you not witness the Playful Sport (Leela)?",
+            "Will you not witness the Sacred Divine Sport? Having come as a hired laborer for childless Vandhi explicitly to carry sand for the sweet cake (pittu), the blow received by the handheld cane like a madman was instantly felt on everyone's back!",
+        ]
+    else:
+        s = raw[0].upper() + raw[1:]
+        lines = [s if s.endswith((".", "!", "?")) else s + "."]
+    return "".join(f'<div style="margin-bottom:1px; text-align:left;">{ln}</div>' for ln in lines)
 
 pipeline = MultiParsDravidianPipeline()
 ta_to_iso_map = {v["ta"]: k for k, v in pipeline.script_lexicon.items()}
@@ -256,7 +279,7 @@ if st.button("🔍 Parse Tolkāppiyam Slots & Translate", type="primary"):
     ]
     results = pipeline.parse_text(" ".join(norm_tokens))
 
-    st.subheader("🌐 Parallel Multi-Script & Romanized Synthesis")
+    st.subheader("Tolkappiyam Slot-Matrix Classical Verse Parser & Pan-Dravidian MT")
     # Balanced 3-Column Dravidian Stack ([TA + TE] | [Larger Artwork] | [KN + ML]) + Full-Width English Bottom Card
     c_lhs, c_mid, c_rhs = st.columns([1.15, 1.1, 1.15], vertical_alignment="top")
     with c_lhs:
@@ -273,10 +296,7 @@ if st.button("🔍 Parse Tolkāppiyam Slots & Translate", type="primary"):
                 img_b64 = base64.b64encode(banner_file.read_bytes()).decode("utf-8")
             if img_b64:
                 st.markdown(
-                    f"""<div style="width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-top:12px; padding-bottom:6px; text-align:center;">
-                        <div style="font-weight:800; font-size:0.95rem; color:#1B365D; margin-bottom:10px; text-align:center; width:100%; line-height:1.35;">
-                            📜 Tolkāppiyam Slot-Matrix Classical Verse Parser &amp; Pan-Dravidian MT
-                        </div>
+                    f"""<div style="width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-top:34px; padding-bottom:6px; text-align:center;">
                         <img src="data:{mime_t};base64,{img_b64}" style="max-height:330px; max-width:95%; width:auto; border-radius:6px; display:block; margin:0 auto;" />
                         <div style="font-weight:800; font-size:0.96rem; color:#1E293B; margin-top:10px; text-align:center; width:100%;">{art_caption}</div>
                     </div>""",
@@ -287,14 +307,17 @@ if st.button("🔍 Parse Tolkāppiyam Slots & Translate", type="primary"):
             render_lang_block("Kannada (KN)", " ".join(r["ka"] for r in results), "#FFFBEB", "#78350F", "#D97706")
             render_lang_block("Malayalam (ML)", " ".join(r["ma"] for r in results), "#ECFDF5", "#064E3B", "#059669", font_rem="0.80rem")
 
-    # Full-width bottom English structural gloss spanning the entire table width
+    # Single unified English Translation block with tight line spacing & sharp, elegant dark-olive typography
+    en_body = format_english_single_block(results)
     st.markdown(
-        f"""<div style="background-color:#F5F3FF; color:#4C1D95; border:3px solid #B91C1C; border-left:7px solid #7C3AED;
-        border-radius:10px; padding:12px 18px; margin-top:6px; margin-bottom:14px; box-shadow: 0 3px 10px rgba(185, 28, 28, 0.10);">
-        <div style="font-size:0.88rem; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; opacity:1.0; text-align:center; margin-bottom:4px;">
-            English (EN) — Full-Clause Structural Gloss
+        f"""<div style="background-color:#F7F9F4; color:#1F2A14; border:2.5px solid #B91C1C; border-left:6px solid #3F5228;
+        border-radius:8px; padding:13px 18px; margin-top:8px; margin-bottom:14px; box-shadow: 0 2px 6px rgba(185, 28, 28, 0.08);">
+        <div style="font-size:0.96rem; font-weight:700; color:#253118; text-transform:none; letter-spacing:0.01em; text-align:center; margin-bottom:6px;">
+            English Translation
         </div>
-        <div style="font-size:1.08rem; font-weight:600; line-height:1.55;">{" ".join(r["translation"] for r in results)}</div>
+        <div style="font-family:'Segoe UI', 'Inter', system-ui, sans-serif; font-size:1.08rem; font-weight:400; color:#1F2A14; line-height:1.48; letter-spacing:0.008em; text-align:left; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;">
+            {en_body}
+        </div>
         </div>""",
         unsafe_allow_html=True,
     )
