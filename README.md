@@ -1,5 +1,3 @@
-# Aadal-Kaanero-Thiruvizhadal
-Verse from Thiruvizzhaiyadal Aadal Kaneero , an episode known as Pitukku Mann Sumantha Padalam eanacted by lord Siva
 # 🏛️ Āḍal Kāṇīro — Tiruvilaiyadal Classical Verse Parser & Pan-Dravidian MT
 
 An interactive **Computational Dravidian Philology & Classical Verse Synthesis** web application built with **Streamlit**. Grounded in the classical morphosyntactic slot principles of the ***Tolkāppiyam*** (*Peyarsol*, *Urisol*, *Iṭaiccol*, and *Vinaiysol*), the engine parses classical Tamil verse (*"āḍal kāṇīro vilaiyāḍal kāṇīro..."* from the *Tiruvilaiyāṭal Purāṇam* — *Piṭṭukku Maṇ Sumanta Paṭalam*) and renders parallel multi-script translations across **Tamil**, **Telugu**, **Kannada**, and **Malayalam**, accompanied by **ISO 15919 Romanization** and a **punctuated English structural gloss**.
